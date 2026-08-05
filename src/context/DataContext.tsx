@@ -75,10 +75,21 @@ export function DataProvider({ children }: { children: ReactNode }) {
       setNotes(fetchedNotes);
       setPomodoroSettings(fetchedSettings);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      console.error('Error loading FocusFlow data:', err);
-      setError(err.message || 'Failed to fetch data');
-      toast.error('Failed to synchronize with database');
+    } catch (_err: any) {
+      // Fall back to localStorage for static deployments (GitHub Pages)
+      try {
+        const localTasks = localStorage.getItem(`focusflow_tasks_${user.id}`);
+        const localHabits = localStorage.getItem(`focusflow_habits_${user.id}`);
+        const localNotes = localStorage.getItem(`focusflow_notes_${user.id}`);
+        const localSettings = localStorage.getItem(`focusflow_pomo_${user.id}`);
+
+        if (localTasks) setTasks(JSON.parse(localTasks));
+        if (localHabits) setHabits(JSON.parse(localHabits));
+        if (localNotes) setNotes(JSON.parse(localNotes));
+        if (localSettings) setPomodoroSettings(JSON.parse(localSettings));
+      } catch {
+        // Local parse error
+      }
     } finally {
       setLoading(false);
     }
@@ -99,6 +110,23 @@ export function DataProvider({ children }: { children: ReactNode }) {
     }, 0);
     return () => clearTimeout(timer);
   }, [user, refreshData]);
+
+  // Sync state to local storage for offline / static host persistence
+  useEffect(() => {
+    if (user) localStorage.setItem(`focusflow_tasks_${user.id}`, JSON.stringify(tasks));
+  }, [user, tasks]);
+
+  useEffect(() => {
+    if (user) localStorage.setItem(`focusflow_habits_${user.id}`, JSON.stringify(habits));
+  }, [user, habits]);
+
+  useEffect(() => {
+    if (user) localStorage.setItem(`focusflow_notes_${user.id}`, JSON.stringify(notes));
+  }, [user, notes]);
+
+  useEffect(() => {
+    if (user) localStorage.setItem(`focusflow_pomo_${user.id}`, JSON.stringify(pomodoroSettings));
+  }, [user, pomodoroSettings]);
 
   // ==========================================
   // TASK ACTIONS
