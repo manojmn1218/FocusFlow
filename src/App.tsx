@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { HashRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from './context/AuthContext';
@@ -50,7 +50,7 @@ export default function App() {
   return (
     <AuthProvider>
       <DataProvider>
-        <BrowserRouter basename={import.meta.env.BASE_URL}>
+        <HashRouter>
           <Toaster
             position="top-right"
             toastOptions={{
@@ -71,7 +71,7 @@ export default function App() {
           <BottomNav />
 
           <AnimatedRoutes />
-        </BrowserRouter>
+        </HashRouter>
       </DataProvider>
     </AuthProvider>
   );
