@@ -73,7 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           id: 'demo_' + Date.now(),
           name: email.split('@')[0] || 'Focus User',
           email: email,
-          created_at: new Date().toISOString(),
+          createdAt: new Date().toISOString(),
         };
         localStorage.setItem('loggedInUserToken', 'demo_token_' + Date.now());
         localStorage.setItem('loggedInUser', JSON.stringify(demoUser));
@@ -104,7 +104,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           id: 'demo_' + Date.now(),
           name: name || email.split('@')[0] || 'Focus User',
           email: email,
-          created_at: new Date().toISOString(),
+          createdAt: new Date().toISOString(),
         };
         localStorage.setItem('loggedInUserToken', 'demo_token_' + Date.now());
         localStorage.setItem('loggedInUser', JSON.stringify(demoUser));
