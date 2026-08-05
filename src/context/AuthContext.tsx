@@ -42,7 +42,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const profile = await api.get<User>('/auth/profile');
         setUser(profile);
         localStorage.setItem('loggedInUser', JSON.stringify(profile));
-      } catch (err) {
+      } catch {
         console.warn('Session expired or server unreachable. Logging out.');
         localStorage.removeItem('loggedInUser');
         localStorage.removeItem('loggedInUserToken');
@@ -67,8 +67,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(response.user);
         
         return { success: true, message: response.message };
-      } catch (err: any) {
-        return { success: false, message: err.message || 'Login failed' };
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : 'Login failed';
+        return { success: false, message };
       }
     },
     []
@@ -88,8 +89,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(response.user);
 
         return { success: true, message: response.message };
-      } catch (err: any) {
-        return { success: false, message: err.message || 'Registration failed' };
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : 'Registration failed';
+        return { success: false, message };
       }
     },
     []
@@ -109,8 +111,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         localStorage.setItem('loggedInUser', JSON.stringify(updatedUser));
         setUser(updatedUser);
         toast.success('Profile updated');
-      } catch (err: any) {
-        toast.error(err.message || 'Failed to update profile');
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : 'Failed to update profile';
+        toast.error(message);
         throw err;
       }
     },
@@ -124,8 +127,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         localStorage.setItem('loggedInUser', JSON.stringify(response.user));
         setUser(response.user);
         toast.success('Survey details saved');
-      } catch (err: any) {
-        toast.error(err.message || 'Failed to save survey details');
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : 'Failed to save survey details';
+        toast.error(message);
         throw err;
       }
     },
@@ -137,8 +141,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const response = await api.put<{ message: string }>('/auth/change-password', { oldPw, newPw });
         return { success: true, message: response.message };
-      } catch (err: any) {
-        return { success: false, message: err.message || 'Failed to change password' };
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : 'Failed to change password';
+        return { success: false, message };
       }
     },
     []
@@ -151,8 +156,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       localStorage.removeItem('loggedInUserToken');
       setUser(null);
       toast.success('Account deleted successfully');
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to delete account');
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Failed to delete account';
+      toast.error(message);
       throw err;
     }
   }, []);
@@ -176,6 +182,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   const ctx = useContext(AuthContext);
   if (!ctx) throw new Error('useAuth must be used within AuthProvider');

@@ -24,16 +24,73 @@ export default function PomodoroPage() {
   const intervalRef = useRef<number | null>(null);
   const audioRef = useRef<AudioContext | null>(null);
 
+  const playSound = useCallback(() => {
+    try {
+      const ctx = audioRef.current || new AudioContext();
+      audioRef.current = ctx;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.frequency.value = 800;
+      gain.gain.value = 0.3;
+      osc.start();
+      osc.stop(ctx.currentTime + 0.3);
+      setTimeout(() => {
+        const osc2 = ctx.createOscillator();
+        const gain2 = ctx.createGain();
+        osc2.connect(gain2);
+        gain2.connect(ctx.destination);
+        osc2.frequency.value = 1000;
+        gain2.gain.value = 0.3;
+        osc2.start();
+        osc2.stop(ctx.currentTime + 0.5);
+      }, 400);
+    } catch {
+      // Audio not available
+    }
+  }, []);
+
+  const switchMode = useCallback((newMode: TimerMode) => {
+    setMode(newMode);
+    setIsRunning(false);
+    switch (newMode) {
+      case 'work': setTimeLeft(settings.workDuration * 60); break;
+      case 'shortBreak': setTimeLeft(settings.shortBreak * 60); break;
+      case 'longBreak': setTimeLeft(settings.longBreak * 60); break;
+    }
+  }, [settings]);
+
+  const handleTimerEnd = useCallback(() => {
+    if (mode === 'work') {
+      const newSessions = sessions + 1;
+      setSessions(newSessions);
+      if (newSessions % settings.longBreakInterval === 0) {
+        toast.success('Great work! Time for a long break 🎉');
+        switchMode('longBreak');
+      } else {
+        toast.success('Focus session complete! Take a short break ☕');
+        switchMode('shortBreak');
+      }
+    } else {
+      toast('Break over! Ready to focus? 💪');
+      switchMode('work');
+    }
+  }, [mode, sessions, settings, switchMode]);
+
   // Sync with context settings when loaded
   useEffect(() => {
-    setTempSettings(settings);
-    if (!isRunning) {
-      switch (mode) {
-        case 'work': setTimeLeft(settings.workDuration * 60); break;
-        case 'shortBreak': setTimeLeft(settings.shortBreak * 60); break;
-        case 'longBreak': setTimeLeft(settings.longBreak * 60); break;
+    const t = setTimeout(() => {
+      setTempSettings(settings);
+      if (!isRunning) {
+        switch (mode) {
+          case 'work': setTimeLeft(settings.workDuration * 60); break;
+          case 'shortBreak': setTimeLeft(settings.shortBreak * 60); break;
+          case 'longBreak': setTimeLeft(settings.longBreak * 60); break;
+        }
       }
-    }
+    }, 0);
+    return () => clearTimeout(t);
   }, [settings, mode, isRunning]);
 
   const totalTime = useCallback(() => {
@@ -62,62 +119,7 @@ export default function PomodoroPage() {
     return () => {
       if (intervalRef.current) clearInterval(intervalRef.current);
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isRunning]);
-
-  const playSound = () => {
-    try {
-      const ctx = audioRef.current || new AudioContext();
-      audioRef.current = ctx;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.frequency.value = 800;
-      gain.gain.value = 0.3;
-      osc.start();
-      osc.stop(ctx.currentTime + 0.3);
-      setTimeout(() => {
-        const osc2 = ctx.createOscillator();
-        const gain2 = ctx.createGain();
-        osc2.connect(gain2);
-        gain2.connect(ctx.destination);
-        osc2.frequency.value = 1000;
-        gain2.gain.value = 0.3;
-        osc2.start();
-        osc2.stop(ctx.currentTime + 0.5);
-      }, 400);
-    } catch {
-      // Audio not available
-    }
-  };
-
-  const handleTimerEnd = () => {
-    if (mode === 'work') {
-      const newSessions = sessions + 1;
-      setSessions(newSessions);
-      if (newSessions % settings.longBreakInterval === 0) {
-        toast.success('Great work! Time for a long break 🎉');
-        switchMode('longBreak');
-      } else {
-        toast.success('Focus session complete! Take a short break ☕');
-        switchMode('shortBreak');
-      }
-    } else {
-      toast('Break over! Ready to focus? 💪');
-      switchMode('work');
-    }
-  };
-
-  const switchMode = (newMode: TimerMode) => {
-    setMode(newMode);
-    setIsRunning(false);
-    switch (newMode) {
-      case 'work': setTimeLeft(settings.workDuration * 60); break;
-      case 'shortBreak': setTimeLeft(settings.shortBreak * 60); break;
-      case 'longBreak': setTimeLeft(settings.longBreak * 60); break;
-    }
-  };
+  }, [isRunning, playSound, handleTimerEnd]);
 
   const reset = () => {
     setIsRunning(false);

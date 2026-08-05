@@ -23,6 +23,8 @@ dist-ssr
 *.sln
 *.sw?
 
-# Backend
+# Environment
+.env
+.env.*
 server/.env
 server/node_modules

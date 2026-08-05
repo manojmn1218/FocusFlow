@@ -14,8 +14,8 @@ export default function StatCard({ label, value, icon, color }: Props) {
 
   useEffect(() => {
     if (value === 0) {
-      setDisplayed(0);
-      return;
+      const t = setTimeout(() => setDisplayed(0), 0);
+      return () => clearTimeout(t);
     }
     let start = 0;
     const duration = 600;

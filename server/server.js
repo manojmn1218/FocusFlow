@@ -8,6 +8,7 @@ import noteRoutes from './routes/notes.js';
 import settingsRoutes from './routes/settings.js';
 
 dotenv.config();
+dotenv.config({ path: new URL('./.env', import.meta.url) });
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -44,7 +45,7 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Internal server error occurred' });
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
   console.log(`🚀 FocusFlow Backend API listening on port ${PORT}`);
-  console.log(`👋 Health check available at http://localhost:${PORT}/health`);
+  console.log(`👋 Health check available at http://127.0.0.1:${PORT}/health`);
 });

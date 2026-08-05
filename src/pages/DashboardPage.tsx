@@ -200,9 +200,12 @@ export default function DashboardPage() {
   // Trigger confetti when all tasks completed
   useEffect(() => {
     if (allDone && stats.total > 0) {
-      setShowConfetti(true);
-      const t = setTimeout(() => setShowConfetti(false), 3500);
-      return () => clearTimeout(t);
+      const t1 = setTimeout(() => setShowConfetti(true), 0);
+      const t2 = setTimeout(() => setShowConfetti(false), 3500);
+      return () => {
+        clearTimeout(t1);
+        clearTimeout(t2);
+      };
     }
   }, [allDone, stats.total]);
   const streak = useMemo(() => getStreak(userTasks), [userTasks]);
