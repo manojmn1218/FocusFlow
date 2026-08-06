@@ -3,9 +3,9 @@
 
 <head>
   <meta charset="UTF-8" />
-  <link rel="icon" type="image/png" href="/FocusFlow/logo.png" />
-  <link rel="apple-touch-icon" href="/FocusFlow/logo.png" />
-  <link rel="manifest" href="/FocusFlow/manifest.json" />
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <link rel="apple-touch-icon" href="./logo.png" />
+  <link rel="manifest" href="./manifest.json" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="description"
     content="FocusFlow — Stay focused, manage tasks, track progress, and build productive habits." />
@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>FocusFlow — Stay Focused. Get Things Done.</title>
-  <script type="module" crossorigin src="/FocusFlow/assets/index-BmmHNSZm.js"></script>
+  <script type="module" crossorigin src="/FocusFlow/assets/index-CM_MjhUM.js"></script>
   <link rel="stylesheet" crossorigin href="/FocusFlow/assets/index-D83aXHMd.css">
 </head>
 
@@ -22,7 +22,8 @@
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/FocusFlow/sw.js').catch(() => {});
+        const swPath = new URL('./sw.js', window.location.href).href;
+        navigator.serviceWorker.register(swPath).catch(() => {});
       });
     }
   </script>

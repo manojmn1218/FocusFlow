@@ -2,20 +2,20 @@
   "name": "FocusFlow",
   "short_name": "FocusFlow",
   "description": "Your premium productivity companion — tasks, habits, pomodoro, and more",
-  "start_url": "/",
+  "start_url": ".",
   "display": "standalone",
   "background_color": "#0f0f14",
   "theme_color": "#e6401a",
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "/logo.png",
+      "src": "./logo.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "/logo.png",
+      "src": "./logo.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
